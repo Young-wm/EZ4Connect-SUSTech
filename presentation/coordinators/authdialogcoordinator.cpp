@@ -14,6 +14,7 @@
 #include <QVBoxLayout>
 #include <QWidget>
 
+#include "application/sustechpreset.h"
 #include "presentation/dialogs/graphcaptchawindow/graphcaptchawindow.h"
 #include "presentation/dialogs/loginwindow/loginwindow.h"
 #include "presentation/dialogs/ssologinwebview/ssologinwebview.h"
@@ -314,7 +315,7 @@ void AuthDialogCoordinator::requestSsoLogin()
     }
 
     const QString serverHost =
-        settings->value("ZJUConnect/ServerAddress", "trust.hitsz.edu.cn").toString();
+        settings->value("ZJUConnect/ServerAddress", SustechPreset::ServerAddress).toString();
     const int serverPort = settings->value("ZJUConnect/ServerPort", 443).toInt();
     QUrl serverUrl;
     serverUrl.setScheme("https");

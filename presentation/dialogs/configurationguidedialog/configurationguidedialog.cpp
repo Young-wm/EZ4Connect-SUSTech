@@ -20,6 +20,7 @@
 #include <QStringList>
 #include <QVBoxLayout>
 
+#include "application/sustechpreset.h"
 #include "presentation/dialogs/authinfowindow/authinfowindow.h"
 
 namespace
@@ -207,7 +208,7 @@ QWidget *ConfigurationGuideDialog::createServerPage()
     formLayout->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
 
     serverAddressLineEdit = new QLineEdit(page);
-    serverAddressLineEdit->setPlaceholderText("例如：vpn.example.edu.cn");
+    serverAddressLineEdit->setPlaceholderText(SustechPreset::ServerAddress);
     serverAddressLineEdit->setText(
         sourceSettings->value("ZJUConnect/ServerAddress").toString()
     );
@@ -221,6 +222,40 @@ QWidget *ConfigurationGuideDialog::createServerPage()
     formLayout->addRow("服务器端口", serverPortSpinBox);
 
     pageLayout->addLayout(formLayout);
+
+    // 南科大：一键填入默认域名或公网备用入口
+    auto *presetRow = new QWidget(page);
+    auto *presetLayout = new QHBoxLayout(presetRow);
+    presetLayout->setContentsMargins(0, 0, 0, 0);
+    presetLayout->addWidget(new QLabel("南科大入口：", presetRow));
+    const auto addPresetButton = [&](const QString &label, const QString &address)
+    {
+        auto *button = new QPushButton(label, presetRow);
+        button->setToolTip(address);
+        connect(button, &QPushButton::clicked, this, [this, address]()
+        {
+            serverAddressLineEdit->setText(address);
+            serverPortSpinBox->setValue(SustechPreset::ServerPort);
+        });
+        presetLayout->addWidget(button);
+    };
+    addPresetButton("默认域名", SustechPreset::ServerAddress);
+    for (int index = 0; index < SustechPreset::BackupServerAddresses.size(); ++index)
+    {
+        addPresetButton(
+            QString("备用 %1").arg(index + 1),
+            SustechPreset::BackupServerAddresses.at(index)
+        );
+    }
+    presetLayout->addStretch();
+    pageLayout->addWidget(presetRow);
+
+    auto *presetHint = new QLabel(
+        "一般使用默认域名即可；若长时间连不上，可改用备用入口。",
+        page
+    );
+    presetHint->setWordWrap(true);
+    pageLayout->addWidget(presetHint);
     pageLayout->addStretch();
     return page;
 }
@@ -341,7 +376,7 @@ QWidget *ConfigurationGuideDialog::createCredentialsPage()
 
     usernameLineEdit = new QLineEdit(passwordGroup);
     usernameLineEdit->setObjectName("guideUsernameLineEdit");
-    usernameLineEdit->setPlaceholderText("VPN 账号");
+    usernameLineEdit->setPlaceholderText(SustechPreset::UsernameHint);
     passwordForm->addRow("账号", usernameLineEdit);
 
     auto *passwordRow = new QWidget(passwordGroup);
@@ -350,7 +385,7 @@ QWidget *ConfigurationGuideDialog::createCredentialsPage()
     passwordLineEdit = new QLineEdit(passwordRow);
     passwordLineEdit->setObjectName("guidePasswordLineEdit");
     passwordLineEdit->setEchoMode(QLineEdit::Password);
-    passwordLineEdit->setPlaceholderText("VPN 密码");
+    passwordLineEdit->setPlaceholderText(SustechPreset::PasswordHint);
     auto *showPasswordCheckBox = new QCheckBox("显示", passwordRow);
     passwordRowLayout->addWidget(passwordLineEdit, 1);
     passwordRowLayout->addWidget(showPasswordCheckBox);
@@ -369,6 +404,16 @@ QWidget *ConfigurationGuideDialog::createCredentialsPage()
     passwordForm->addRow("TOTP 密钥", totpRow);
 
     passwordPageLayout->addWidget(passwordGroup);
+    auto *applyVpnLabel = new QLabel(
+        "VPN 账号需要单独申请，与 CAS 统一身份认证不是同一套账号。"
+        "<a href='" + SustechPreset::ApplyVpnUrl + "'>还没有账号？查看申请方式</a>",
+        passwordPage
+    );
+    applyVpnLabel->setObjectName("guideApplyVpnLabel");
+    applyVpnLabel->setWordWrap(true);
+    applyVpnLabel->setTextFormat(Qt::RichText);
+    applyVpnLabel->setOpenExternalLinks(true);
+    passwordPageLayout->addWidget(applyVpnLabel);
     passwordPageLayout->addStretch();
     credentialPages->addWidget(passwordPage);
 

@@ -3,6 +3,7 @@
 #include <QSettings>
 
 #include "application/applicationconstants.h"
+#include "application/sustechpreset.h"
 
 void DefaultSettings::reset(QSettings &settings)
 {
@@ -17,12 +18,12 @@ void DefaultSettings::reset(QSettings &settings)
     settings.setValue("Common/AutoReconnect", false);
     settings.setValue("Common/SystemProxyBypass", "");
 
-    settings.setValue("ZJUConnect/ServerAddress", "trust.hitsz.edu.cn");
-    settings.setValue("ZJUConnect/ServerPort", 443);
+    settings.setValue("ZJUConnect/ServerAddress", SustechPreset::ServerAddress);
+    settings.setValue("ZJUConnect/ServerPort", SustechPreset::ServerPort);
     settings.setValue("ZJUConnect/DNS", "");
     settings.setValue("ZJUConnect/DNSAuto", true);
     settings.setValue("ZJUConnect/SecondaryDNS", "");
-    settings.setValue("ZJUConnect/LocalDNSServer", "");
+    settings.setValue("ZJUConnect/LocalDNSServer", SustechPreset::LocalDnsServer);
     settings.setValue("ZJUConnect/DNSServerBind", "");
     settings.setValue("ZJUConnect/DNSTTL", 3600);
     settings.setValue("ZJUConnect/SOCKS5Port", 11080);
@@ -32,10 +33,10 @@ void DefaultSettings::reset(QSettings &settings)
     settings.setValue("ZJUConnect/UpdateBestNodesInterval", 300);
     settings.setValue("ZJUConnect/CredentialsAsArguments", false);
 
-    settings.setValue("ZJUConnect/Protocol", "atrust");
+    settings.setValue("ZJUConnect/Protocol", SustechPreset::Protocol);
     settings.setValue("ZJUConnect/EasyConnectAuthType", "password");
-    settings.setValue("ZJUConnect/LoginDomain", "hitcas");
-    settings.setValue("ZJUConnect/AuthType", "cas");
+    settings.setValue("ZJUConnect/LoginDomain", "");
+    settings.setValue("ZJUConnect/AuthType", "psw");
     settings.setValue("ZJUConnect/LoginURL", "");
     settings.setValue("ZJUConnect/PhoneCountryCode", "86");
     settings.setValue("ZJUConnect/PhoneNumber", "");

@@ -183,6 +183,16 @@ if(BUILD_TESTING)
     target_link_libraries(settingsprofileloader_test Qt::Core)
     add_test(NAME settingsprofileloader_test COMMAND settingsprofileloader_test)
 
+    add_executable(sustechdefaults_test
+        tests/sustechdefaults_test.cpp
+        application/defaultsettings.cpp
+        infrastructure/coreprocess/corecommandbuilder.cpp
+        infrastructure/settings/settingsprofileloader.cpp
+    )
+    target_include_directories(sustechdefaults_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    target_link_libraries(sustechdefaults_test Qt::Core)
+    add_test(NAME sustechdefaults_test COMMAND sustechdefaults_test)
+
     add_executable(connectionsessionstate_test
         tests/connectionsessionstate_test.cpp
         core/connectionsessionstate.cpp
