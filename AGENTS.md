@@ -1,0 +1,20 @@
+# EZ4Connect-SUSTech 项目约定
+
+基于 [chenx-dust/EZ4Connect](https://github.com/chenx-dust/EZ4Connect)（GPL-3.0）做南方科技大学定制，核心为 [Mythologyli/zju-connect](https://github.com/Mythologyli/zju-connect)（AGPL-3.0）。非学校官方项目，不使用校徽等官方标识。
+
+## 南科大 VPN 实测事实（2026-12-17，zju-connect v1.3.1）
+
+- 协议：深信服 EasyConnect（服务端 M7.x，`/por/login_auth.csp`），不是 aTrust；aTrust 接口 404。
+- 地址：`vpn.sustech.edu.cn:443`；校内 DNS 解析为 `10.23.255.6`，校外为公网。备用公网入口 `116.7.234.50`、`110.65.147.50`。
+- 认证：账号密码（用户名为学号，密码是 VPN 系统密码，可能与 CAS 不同），无图形验证码、无二次认证。
+- 必需参数：`--protocol easyconnect --disable-zju-config`。登录时 `conf.csp` 里没有线路列表（日志 `empty line list`），不影响使用。
+- 服务端声明的加密套件是 AES128-SHA，但 zju-connect 写死的 RC4-SHA 握手照样成功，不需要改核心。
+- 服务端下发 DNS：`172.18.1.92` / `172.18.1.93`。
+- 资源范围很宽：校内站点、知网、百度等测试域名都走了 VPN，出口 IP 落在 `116.7.234.0/24`（深圳电信）。所以「设置系统代理」会让用户全部网页流量都绕学校出口，客户端默认应只代理校内域名和数据库站点，其余直连。
+- 保活：UDP KeepAlive 正常；服务端不支持 `update_session`，zju-connect 会自动停止这一项保活。
+- 校内与校外（手机热点、联通蜂窝）都已实测通过：登录、SOCKS5/HTTP 代理访问教务系统、图书馆、CAS、知网均返回 200。校外的数据通道连 `110.65.147.50:443`。
+- 坑：刚从校园网切到别的网络时，系统或路由器的 DNS 缓存仍把 `vpn.sustech.edu.cn` 解析成内网的 `10.23.255.6`，导致连不上。用 `--local-dns-server 223.5.5.5` 走公网 DNS 可以避开。客户端应默认这样做，或在连接失败时自动改用备用 IP。
+
+## 本地验证工具
+
+`.verify/`（已写入 `.git/info/exclude`，不入库）：`bin/zju-connect.exe` 与 `start-sustech.ps1`（可加 `-LocalDns 223.5.5.5`）。脚本在终端里交互读取学号和密码，经环境变量 `ZJU_CONNECT_PASSWORD` 传入，不落盘；SOCKS5 监听 `127.0.0.1:1080`，HTTP 监听 `127.0.0.1:1081`，日志写入 `.verify/zju-connect.log`（UTF-16）。
