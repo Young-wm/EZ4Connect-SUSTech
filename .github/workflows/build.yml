@@ -4,7 +4,7 @@ on:
   release:
     types: [ published ]
   push:
-    branches: [ master, dev ]
+    branches: [ main ]
     tags-ignore: [ 'v*' ]
   pull_request:
   workflow_dispatch:
@@ -25,7 +25,7 @@ on:
 env:
   QT_VERSION: '6.10.3'
   TARGET_NAME: 'EZ4Connect'
-  DISPLAY_NAME: 'EZ4Connect'
+  DISPLAY_NAME: 'EZ4Connect-SUSTech'
 
 jobs:
   unit-tests:
@@ -155,6 +155,7 @@ jobs:
     runs-on: macos-14
     env:
       ARCHIVE_NAME: ${{ github.event.repository.name }}-${{ github.event.release.tag_name || 'nightly' }}-macos-x64
+      HAS_MACOS_SIGNING: ${{ secrets.MACOS_CERT_P12 != '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -191,7 +192,7 @@ jobs:
           ./scripts/deploy-macos.sh "${{ env.TARGET_NAME }}" "build" "x86_64" "${{ github.event_name == 'workflow_dispatch' && inputs.zju_connect_nightly }}"
 
       - name: Import macOS signing certificate
-        if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
+        if: (github.event_name == 'release' || github.event_name == 'workflow_dispatch') && env.HAS_MACOS_SIGNING == 'true'
         env:
           MACOS_CERT_P12: ${{ secrets.MACOS_CERT_P12 }}
           MACOS_CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
@@ -208,7 +209,7 @@ jobs:
           security list-keychains -d user -s "$KEYCHAIN_PATH"
 
       - name: Sign app bundle
-        if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
+        if: (github.event_name == 'release' || github.event_name == 'workflow_dispatch') && env.HAS_MACOS_SIGNING == 'true'
         env:
           CODESIGN_IDENTITY: ${{ secrets.MACOS_CERT_IDENTITY }}
         run: |
@@ -229,7 +230,7 @@ jobs:
             ${{ env.ARCHIVE_NAME }}.dmg dmg-build
 
       - name: Notarize and staple dmg
-        if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
+        if: (github.event_name == 'release' || github.event_name == 'workflow_dispatch') && env.HAS_MACOS_SIGNING == 'true'
         env:
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
@@ -260,6 +261,7 @@ jobs:
     runs-on: macos-14
     env:
       ARCHIVE_NAME: ${{ github.event.repository.name }}-${{ github.event.release.tag_name || 'nightly' }}-macos-arm64
+      HAS_MACOS_SIGNING: ${{ secrets.MACOS_CERT_P12 != '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -296,7 +298,7 @@ jobs:
           ./scripts/deploy-macos.sh "${{ env.TARGET_NAME }}" "build" "arm64" "${{ github.event_name == 'workflow_dispatch' && inputs.zju_connect_nightly }}"
 
       - name: Import macOS signing certificate
-        if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
+        if: (github.event_name == 'release' || github.event_name == 'workflow_dispatch') && env.HAS_MACOS_SIGNING == 'true'
         env:
           MACOS_CERT_P12: ${{ secrets.MACOS_CERT_P12 }}
           MACOS_CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
@@ -313,7 +315,7 @@ jobs:
           security list-keychains -d user -s "$KEYCHAIN_PATH"
 
       - name: Sign app bundle
-        if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
+        if: (github.event_name == 'release' || github.event_name == 'workflow_dispatch') && env.HAS_MACOS_SIGNING == 'true'
         env:
           CODESIGN_IDENTITY: ${{ secrets.MACOS_CERT_IDENTITY }}
         run: |
@@ -334,7 +336,7 @@ jobs:
             ${{ env.ARCHIVE_NAME }}.dmg dmg-build
 
       - name: Notarize and staple dmg
-        if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
+        if: (github.event_name == 'release' || github.event_name == 'workflow_dispatch') && env.HAS_MACOS_SIGNING == 'true'
         env:
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
@@ -471,7 +473,6 @@ jobs:
       - build-linux-arm64
     env:
       ARCHIVE_PREFIX: ${{ github.event.repository.name }}-${{ github.event.release.tag_name || 'nightly' }}
-      AUR_PACKAGE_NAME: ez4connect
     steps:
       - uses: actions/checkout@v4
 
@@ -486,62 +487,3 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           gh release upload ${{ github.event.release.tag_name }} ${{ env.ARCHIVE_PREFIX }}-*
-
-      - name: Update AUR PKGBUILD
-        if: ${{ !github.event.release.prerelease }}
-        env:
-          AUR_SSH_PRIVATE_KEY: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
-        run: |
-          if [ -z "$AUR_SSH_PRIVATE_KEY" ]; then
-            echo "AUR_SSH_PRIVATE_KEY is not set, skipping AUR update."
-            exit 0
-          fi
-
-          install -m 700 -d ~/.ssh
-          printf '%s\n' "$AUR_SSH_PRIVATE_KEY" > ~/.ssh/aur
-          chmod 600 ~/.ssh/aur
-          ssh-keyscan aur.archlinux.org >> ~/.ssh/known_hosts
-
-          export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/aur -o IdentitiesOnly=yes"
-          git clone ssh://aur@aur.archlinux.org/${{ env.AUR_PACKAGE_NAME }}.git aur
-          cd aur
-
-          sudo apt-get update
-          sudo apt-get install -y pacman-package-manager
-
-          VERSION="${RELEASE_TAG#v}"
-          PKG_VERSION="${VERSION%%-*}"
-          CURRENT_PKG_VERSION="$(sed -n 's/^pkgver=//p' PKGBUILD)"
-          CURRENT_PKG_REL="$(sed -n 's/^pkgrel=//p' PKGBUILD)"
-          if [ "$CURRENT_PKG_VERSION" = "$PKG_VERSION" ]; then
-            PKG_REL=$((CURRENT_PKG_REL + 1))
-          else
-            PKG_REL=1
-          fi
-
-          if grep -q '^_releasever=' PKGBUILD; then
-            sed -i "s/^_releasever=.*/_releasever=${VERSION}/" PKGBUILD
-          else
-            sed -i "/^pkgrel=/a _releasever=${VERSION}" PKGBUILD
-          fi
-          sed -i 's/${pkgver}/${_releasever}/g' PKGBUILD
-
-          SOURCE_URL="https://github.com/chenx-dust/EZ4Connect/archive/refs/tags/v${VERSION}.tar.gz"
-          SOURCE_SHA256="$(curl -L "$SOURCE_URL" | sha256sum | awk '{print $1}')"
-
-          sed -i "s/^pkgver=.*/pkgver=${PKG_VERSION}/" PKGBUILD
-          sed -i "s/^pkgrel=.*/pkgrel=${PKG_REL}/" PKGBUILD
-          sed -i "s/^sha256sums=.*/sha256sums=('${SOURCE_SHA256}')/" PKGBUILD
-          makepkg --printsrcinfo > .SRCINFO
-
-          if git diff --quiet; then
-            echo "No AUR changes to commit."
-            exit 0
-          fi
-
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add PKGBUILD .SRCINFO
-          git commit -m "Update to ${VERSION}"
-          git push
