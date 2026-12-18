@@ -17,7 +17,7 @@
    </size>
   </property>
   <property name="windowTitle">
-   <string>EZ4Connect</string>
+   <string/>
   </property>
   <widget class="QWidget" name="centralWidget">
    <layout class="QVBoxLayout" name="pageLayout">
@@ -105,7 +105,7 @@
         <item>
          <widget class="QLabel" name="applicationSubtitleLabel">
           <property name="text">
-           <string>支持 aTrust 与 EasyConnect 协议</string>
+           <string>南方科技大学 VPN 第三方客户端 · 非官方</string>
           </property>
          </widget>
         </item>
@@ -240,7 +240,7 @@
          <item>
           <widget class="QLabel" name="statusDetailLabel">
            <property name="text">
-            <string>连接后即可访问网络资源。</string>
+            <string>连接后可访问校内系统与数据库。</string>
            </property>
            <property name="wordWrap">
             <bool>true</bool>
@@ -326,7 +326,13 @@
          <item>
           <widget class="QLabel" name="qqGroupLabel">
            <property name="text">
-            <string>如遇问题加 QQ 群反馈：1037726410</string>
+            <string>&lt;a href=&quot;https://github.com/Young-wm/EZ4Connect-SUSTech/issues&quot;&gt;问题反馈与建议&lt;/a&gt;</string>
+           </property>
+           <property name="textFormat">
+            <enum>Qt::TextFormat::RichText</enum>
+           </property>
+           <property name="openExternalLinks">
+            <bool>true</bool>
            </property>
           </widget>
          </item>

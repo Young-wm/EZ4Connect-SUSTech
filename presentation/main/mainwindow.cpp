@@ -384,7 +384,7 @@ void MainWindow::closeEvent(QCloseEvent *event)
     {
         event->ignore();
         hide();
-        showNotification("EZ4Connect", "程序已最小化到系统托盘，单击图标可恢复窗口。", QSystemTrayIcon::MessageIcon::Information);
+        showNotification(QApplication::applicationDisplayName(), "程序已最小化到系统托盘，单击图标可恢复窗口。", QSystemTrayIcon::MessageIcon::Information);
     }
     else
     {
@@ -401,7 +401,7 @@ void MainWindow::changeEvent(QEvent *event)
         {
             event->ignore();
             hide();
-            showNotification("EZ4Connect", "程序已最小化到系统托盘，单击图标可恢复窗口。", QSystemTrayIcon::MessageIcon::Information);
+            showNotification(QApplication::applicationDisplayName(), "程序已最小化到系统托盘，单击图标可恢复窗口。", QSystemTrayIcon::MessageIcon::Information);
         }
     }
     else
@@ -458,7 +458,7 @@ void MainWindow::updateConnectionState(ConnectionState state)
     case ConnectionState::Disconnected:
         propertyValue = "disconnected";
         title = "尚未连接";
-        detail = "连接后即可访问网络资源。";
+        detail = "连接后可访问校内系统与数据库。";
         break;
     case ConnectionState::Starting:
         propertyValue = "starting";
@@ -844,7 +844,7 @@ void MainWindow::openConfigurationGuide()
 void MainWindow::promptFirstLaunchGuide()
 {
     promptConfigurationGuide(
-        "欢迎使用 EZ4Connect",
+        "欢迎使用 " + QApplication::applicationDisplayName(),
         "检测到这是首次启动，是否现在配置 VPN 服务器？"
     );
 }

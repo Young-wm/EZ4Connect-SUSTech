@@ -21,12 +21,17 @@ void PresentationHelpers::showAboutDialog(QWidget *parent)
     messageBox.setWindowTitle("关于");
     messageBox.setTextFormat(Qt::RichText);
     const QString repository = ApplicationConstants::RepositoryName;
+    const QString upstreamRepository = ApplicationConstants::UpstreamRepositoryName;
     messageBox.setText(
         QApplication::applicationDisplayName() + " " + QApplication::applicationVersion() +
-        "<br>改进的 ZJU-Connect 图形界面" +
-        "<br>作者：<a href='https://github.com/chenx-dust'>Chenx Dust</a>" +
+        "<br>南方科技大学 VPN 第三方客户端（非学校官方软件）" +
         "<br>项目主页：<a href='https://github.com/" + repository +
         "'>https://github.com/" + repository + "</a>" +
+        "<br><br>基于 EZ4Connect" +
+        "<br>改进的 ZJU-Connect 图形界面" +
+        "<br>作者：<a href='https://github.com/chenx-dust'>Chenx Dust</a>" +
+        "<br>项目主页：<a href='https://github.com/" + upstreamRepository +
+        "'>https://github.com/" + upstreamRepository + "</a>" +
         "<br><br>致谢：" +
         "<br><br>ZJU-Connect-for-Windows" +
         "<br>基于 Qt 编写的 ZJU 网络客户端" +

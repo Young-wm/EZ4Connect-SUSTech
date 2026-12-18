@@ -1,5 +1,5 @@
 QMainWindow {
-    background: #141b20;
+    background: #111a1b;
 }
 
 QLabel,
@@ -10,7 +10,7 @@ QMenu {
 }
 
 QMenuBar {
-    background: #141b20;
+    background: #111a1b;
 }
 
 QMenuBar::item:selected {
@@ -23,8 +23,8 @@ QMenu {
 }
 
 QMenu::item:selected {
-    background: #243f4d;
-    color: #9fdcff;
+    background: #1f4544;
+    color: #9ff0ec;
 }
 
 #applicationNameLabel {
@@ -72,11 +72,11 @@ QMenu::item:selected {
 
 #statusIndicator[connectionState="starting"],
 #statusIndicator[connectionState="reconnecting"] {
-    background: #dfa24f;
+    background: #f08936;
 }
 
 #statusIndicator[connectionState="running"] {
-    background: #5acb83;
+    background: #4fd1a5;
 }
 
 #statusIndicator[connectionState="stopping"] {
@@ -127,7 +127,7 @@ QPushButton#pushButton2:focus,
 QPushButton#openLogPushButton:focus,
 QPushButton#copyLogPushButton:focus,
 QPushButton#clearLogPushButton:focus {
-    border-color: #69c4ed;
+    border-color: #4fc9c4;
 }
 
 QPushButton#guidePushButton:disabled,
@@ -143,18 +143,18 @@ QPushButton#clearLogPushButton:disabled {
 }
 
 QPushButton#pushButton1 {
-    background: #55b9e7;
-    border-color: #55b9e7;
-    color: #081820;
+    background: #2bb7b3;
+    border-color: #2bb7b3;
+    color: #03201f;
 }
 
 QPushButton#pushButton1:hover {
-    background: #6bc7ee;
-    border-color: #6bc7ee;
+    background: #5fd6d1;
+    border-color: #5fd6d1;
 }
 
 QPushButton#pushButton1:pressed {
-    background: #3aa5d5;
+    background: #239e9a;
 }
 
 QPushButton#pushButton1[connectionState="running"],
@@ -173,9 +173,9 @@ QPushButton#pushButton1[connectionState="reconnecting"]:hover {
 }
 
 QPushButton#pushButton2 {
-    background: #203744;
-    border-color: #37647a;
-    color: #9fdcff;
+    background: #1b3a39;
+    border-color: #2f6866;
+    color: #9ff0ec;
 }
 
 #controlDivider {
@@ -186,12 +186,12 @@ QPushButton#pushButton2 {
     background: #141c21;
     border-color: #30404a;
     color: #dae5ea;
-    selection-background-color: #285b73;
+    selection-background-color: #1f5c5a;
     selection-color: #f1f7fa;
 }
 
 #logPlainTextEdit:focus {
-    border-color: #5799b8;
+    border-color: #3fa8a4;
 }
 
 QScrollBar::handle:vertical {
@@ -200,4 +200,8 @@ QScrollBar::handle:vertical {
 
 QScrollBar::handle:vertical:hover {
     background: #617784;
+}
+
+#controlPanel {
+    border-top: 3px solid #2bb7b3;
 }
