@@ -463,6 +463,8 @@ jobs:
   release:
     runs-on: ubuntu-latest
     if: github.event_name == 'release'
+    permissions:
+      contents: write
     needs:
       - unit-tests
       - build-windows-x64
