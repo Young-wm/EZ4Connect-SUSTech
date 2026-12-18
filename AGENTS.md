@@ -13,6 +13,8 @@
 - 资源范围很宽：校内站点、知网、百度等测试域名都走了 VPN，出口 IP 落在 `116.7.234.0/24`（深圳电信）。所以「设置系统代理」会让用户全部网页流量都绕学校出口，客户端默认应只代理校内域名和数据库站点，其余直连。
 - 保活：UDP KeepAlive 正常；服务端不支持 `update_session`，zju-connect 会自动停止这一项保活。
 - 校内与校外（手机热点、联通蜂窝）都已实测通过：登录、SOCKS5/HTTP 代理访问教务系统、图书馆、CAS、知网均返回 200。校外的数据通道连 `110.65.147.50:443`。
+- 图形界面端到端（2026-12-18，本地 Release 构建，默认配置只填学号和密码）：连接成功，SOCKS5 `11080` 和 HTTP `11081` 访问教务系统、图书馆、CAS、知网都返回 200。核心参数为 `-disable-multi-line -disable-zju-config -remote-dns-server auto -local-dns-server 223.5.5.5 -disable-keep-alive`。
+- 应用日志 `%LOCALAPPDATA%\EZ4Connect-SUSTech\logs\ez4connect.log` 有缓冲，程序退出时才写盘；运行中要看界面上的「运行日志」。
 - 坑：刚从校园网切到别的网络时，系统或路由器的 DNS 缓存仍把 `vpn.sustech.edu.cn` 解析成内网的 `10.23.255.6`，导致连不上。用 `--local-dns-server 223.5.5.5` 走公网 DNS 可以避开。客户端应默认这样做，或在连接失败时自动改用备用 IP。
 
 ## 与上游的关系
