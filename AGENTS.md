@@ -15,6 +15,24 @@
 - 校内与校外（手机热点、联通蜂窝）都已实测通过：登录、SOCKS5/HTTP 代理访问教务系统、图书馆、CAS、知网均返回 200。校外的数据通道连 `110.65.147.50:443`。
 - 坑：刚从校园网切到别的网络时，系统或路由器的 DNS 缓存仍把 `vpn.sustech.edu.cn` 解析成内网的 `10.23.255.6`，导致连不上。用 `--local-dns-server 223.5.5.5` 走公网 DNS 可以避开。客户端应默认这样做，或在连接失败时自动改用备用 IP。
 
+## 与上游的关系
+
+- `upstream` 远程是 `chenx-dust/EZ4Connect`（默认分支 `master`），本仓库在 `main`。跟进上游用 `git fetch upstream && git merge upstream/master`，不要 rebase（已合入上游完整历史）。
+- 南科大改动尽量集中，减少合并冲突：
+  - 参数常量：`application/sustechpreset.h`（默认值、备用入口、提示文案、申请链接）
+  - 应用名与仓库：`application/applicationconstants.h`。`ApplicationName` 改成 `EZ4Connect-SUSTech`，让配置目录和单实例锁与原版 EZ4Connect 分开，两者可以同时安装
+  - 配色：`resource/mainwindow-light.qss`、`resource/mainwindow-dark.qss` 只改了颜色值。合并上游样式时，蓝色系颜色要按下面的配色表换掉
+  - 图标：由 `scripts/make-icon.py`（Pillow）生成 `resource/icon.png/.ico/.icns`。不要使用学校校徽或官方标识
+- CI（`.github/workflows/build.yml`）在 `main` 上触发；发布包名取仓库名。没有配置 `MACOS_CERT_P12` 时跳过 macOS 签名和公证；上游的 AUR 发布步骤已删除。
+
+## 配色
+
+取自南科大官网与图书馆网站的 CSS：主青 `#2BB7B3`，深青 `#0D6E69`（主按钮，白字对比度约 5.8:1）、`#003F43`（标题），强调橙 `#F08936`。主青 `#2BB7B3` 配白字对比度不够，只用作装饰色（顶部色条、焦点边框、深色模式主按钮配深色字）。
+
+## 构建（Windows）
+
+需要 Qt 6.10.3 `win64_msvc2022_64`（含 qt5compat、qtpositioning、qtwebchannel、qtwebengine）和 MSVC 2022。VS2019 不行，Qt 6.10 的预编译包要求 v143 工具集。本机的 Qt 装在 `D:\Qt\6.10.3\msvc2022_64`，用 aqtinstall 安装。清华镜像曾出现半同步导致校验失败的情况，此时改用官方源（经本地代理）。CMake、Ninja、aqt 用 `uv tool install` 安装。
+
 ## 本地验证工具
 
 `.verify/`（已写入 `.git/info/exclude`，不入库）：`bin/zju-connect.exe` 与 `start-sustech.ps1`（可加 `-LocalDns 223.5.5.5`）。脚本在终端里交互读取学号和密码，经环境变量 `ZJU_CONNECT_PASSWORD` 传入，不落盘；SOCKS5 监听 `127.0.0.1:1080`，HTTP 监听 `127.0.0.1:1081`，日志写入 `.verify/zju-connect.log`（UTF-16）。
